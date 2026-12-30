@@ -4,6 +4,12 @@
 
 PairTrail mines a local Git history for paths that tend to change together. It ranks likely companions for staged changes, explains the evidence behind each suggestion, and generates a searchable offline report. It needs Node.js 20+ and Git. There are no third-party runtime dependencies.
 
+[Download the interactive demo](https://github.com/laladarshshrivastava-stack/PairTrail/raw/refs/heads/main/docs/demo.html) · [Report a problem](https://github.com/laladarshshrivastava-stack/PairTrail/issues/new) · [Release notes](CHANGELOG.md)
+
+## See a suggestion in context
+
+Open the downloaded HTML file and select **Inspect test/checkout.spec.ts**. In the synthetic storefront, checkout code changed in 61 commits. The corresponding test changed in 49 of them. That gives a reviewer a reason to check the test before committing. It does not mean the current change has an 80% chance of being wrong.
+
 ## Try it in a minute
 
 From the downloaded source folder, run:

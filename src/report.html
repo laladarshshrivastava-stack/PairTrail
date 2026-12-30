@@ -9,6 +9,7 @@ small,p,footer{color:var(--dim)}header small{margin-left:auto}h1{font-size:clamp
 .grid,.stats{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;margin:18px 0}.stats{grid-template-columns:repeat(4,1fr)}.stats b{display:block;font-size:27px;letter-spacing:-.8px}
 code,.mono{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}button,select,input{font:inherit;color:inherit;border:1px solid #3b495c;background:#101720;border-radius:8px;padding:9px 12px;min-width:0}input{flex:1}button{cursor:pointer;text-align:left}button:hover,button.active{background:#203b40;border-color:var(--green)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green)}.pair{width:100%;margin-bottom:7px;justify-content:space-between}.pair span{flex:1;min-width:0}.pair b,.accent{color:var(--green)}.track{background:#283649;height:8px;border-radius:5px;margin:6px 0 18px;overflow:hidden}.track div{height:100%;background:var(--green)}.bar{justify-content:space-between}#list{max-height:490px;overflow:auto;padding:3px}#detail code{display:block;margin-top:8px}#matrix{display:grid;gap:4px;margin:14px 0;align-items:center;overflow:auto}.cell{padding:0;aspect-ratio:1;border-radius:4px;border:1px solid transparent;min-width:18px;font-size:11px;text-align:center}.cell:hover{border-color:white}#matrix code{font-size:11px}footer{margin-top:22px;font-size:13px}.tag{color:#ffce85}#review div{border-top:1px solid var(--line);padding:10px 0}section{margin-top:16px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats article{padding:12px}.tools>*{width:100%;flex:auto}section,aside,article{padding:14px}}
+body{font-size:16px}.mono,code,small{font-size:14px}#matrix code{font-size:12px}.cell{font-size:12px}select{appearance:none;padding-right:30px;background:linear-gradient(45deg,transparent 50%,#a0aec0 50%) right 15px center/6px 6px no-repeat,linear-gradient(135deg,#a0aec0 50%,transparent 50%) right 9px center/6px 6px no-repeat,#101720}#review div{padding:12px 0}#review button{margin-top:8px;color:var(--green)}.track{transition:none}
 </style>
 <main>
 <header><i>⎇</i><b>PairTrail</b><small id="source"></small></header>
@@ -36,7 +37,16 @@ for(const [label,value] of [['Commits analyzed',data.total],['Distinct paths',da
 if(data.suggestions){
  const el=$('review');el.hidden=false;
  el.append(make('p',data.changes.length+' staged paths · '+data.suggestions.length+' possible companions'));
- for(const s of data.suggestions.slice(0,8))el.append(make('div',s.path+'  ←  '+s.from+'  ·  '+s.n+'/'+s.count+' commits ('+pct(s.confidence)+')','mono'));
+ for(const s of data.suggestions.slice(0,8)){
+   const line=make('div','');
+   const button=make('button','Inspect '+s.path,'mono');
+   button.onclick=()=>{
+     const match=data.edges.find(r=>(r.a===s.path&&r.b===s.from)||(r.a===s.from&&r.b===s.path));
+     if(match){$('query').value='';refresh(match);$('detail').scrollIntoView({block:'center'});}
+   };
+   line.append(make('code',s.from+' changed alongside '+s.path+' in '+s.n+' of '+s.count+' commits ('+pct(s.confidence)+').'),make('br',''),button);
+   el.append(line);
+ }
 }
 if(data.evaluation){
  const e=data.evaluation,box=$('evaluation');box.hidden=false;

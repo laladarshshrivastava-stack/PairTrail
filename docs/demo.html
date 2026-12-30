@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PairTrail · Change explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1219;color:#e6edf5;font:15px/1.5 system-ui,sans-serif;--dim:#a0aec0;--green:#69e5bf;--line:#293341}
+main{max-width:1180px;margin:auto;padding:24px 4% 60px}header,.bar,.tools,.pair,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}header b{font-size:21px;letter-spacing:-.7px}header i{color:var(--green);font: bold 24px monospace}
+small,p,footer{color:var(--dim)}header small{margin-left:auto}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.6px;margin:32px 0 2px;line-height:1.2}h2{font-size:17px;margin:0 0 10px}p{margin:6px 0 18px}section,article,aside{background:#141c27;border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.grid,.stats{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;margin:18px 0}.stats{grid-template-columns:repeat(4,1fr)}.stats b{display:block;font-size:27px;letter-spacing:-.8px}
+code,.mono{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}button,select,input{font:inherit;color:inherit;border:1px solid #3b495c;background:#101720;border-radius:8px;padding:9px 12px;min-width:0}input{flex:1}button{cursor:pointer;text-align:left}button:hover,button.active{background:#203b40;border-color:var(--green)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green)}.pair{width:100%;margin-bottom:7px;justify-content:space-between}.pair span{flex:1;min-width:0}.pair b,.accent{color:var(--green)}.track{background:#283649;height:8px;border-radius:5px;margin:6px 0 18px;overflow:hidden}.track div{height:100%;background:var(--green)}.bar{justify-content:space-between}#list{max-height:490px;overflow:auto;padding:3px}#detail code{display:block;margin-top:8px}#matrix{display:grid;gap:4px;margin:14px 0;align-items:center;overflow:auto}.cell{padding:0;aspect-ratio:1;border-radius:4px;border:1px solid transparent;min-width:18px;font-size:11px;text-align:center}.cell:hover{border-color:white}#matrix code{font-size:11px}footer{margin-top:22px;font-size:13px}.tag{color:#ffce85}#review div{border-top:1px solid var(--line);padding:10px 0}section{margin-top:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats article{padding:12px}.tools>*{width:100%;flex:auto}section,aside,article{padding:14px}}
+body{font-size:16px}.mono,code,small{font-size:14px}#matrix code{font-size:12px}.cell{font-size:12px}select{appearance:none;padding-right:30px;background:linear-gradient(45deg,transparent 50%,#a0aec0 50%) right 15px center/6px 6px no-repeat,linear-gradient(135deg,#a0aec0 50%,transparent 50%) right 9px center/6px 6px no-repeat,#101720}#review div{padding:12px 0}#review button{margin-top:8px;color:var(--green)}.track{transition:none}
+</style>
+<main>
+<header><i>⎇</i><b>PairTrail</b><small id="source"></small></header>
+<h1>What changes together?</h1>
+<p>Explore files that share commits and find companions worth reviewing.</p>
+<div class="stats" id="stats"></div>
+<section id="review" hidden><h2>Staged review</h2></section>
+<section id="evaluation" hidden></section>
+<div class="grid"><article><h2>Change pairs</h2>
+<div class="tools"><input type="search" id="query" placeholder="Filter by path…" aria-label="Filter by path"><select id="sort" aria-label="Rank pairs by"><option value="jaccard">Overlap</option><option value="n">Joint commits</option><option value="lift">Lift</option></select></div>
+<p id="count"></p><div id="list"></div></article>
+<aside><h2>Pair evidence</h2><div id="detail" aria-live="polite"></div></aside></div>
+<section><h2>Co-change matrix</h2><p>Up to ten paths with the most joint activity. Select a colored cell to inspect the pair. Brighter cells indicate greater overlap.</p><div id="matrix"></div></section>
+<footer id="foot"></footer></main>
+<script>
+const data={"total":360,"skipped":0,"files":25,"min":3,"maxFiles":40,"edges":[{"a":"src/checkout.ts","b":"test/checkout.spec.ts","n":49,"x":61,"y":49,"jaccard":0.8032786885245902,"lift":5.901639344262295},{"a":"src/cart.ts","b":"test/cart.spec.ts","n":38,"x":58,"y":38,"jaccard":0.6551724137931034,"lift":6.206896551724138},{"a":"src/catalog.ts","b":"test/catalog.spec.ts","n":32,"x":54,"y":32,"jaccard":0.5925925925925926,"lift":6.666666666666667},{"a":"src/orders.ts","b":"test/orders.spec.ts","n":31,"x":57,"y":31,"jaccard":0.543859649122807,"lift":6.315789473684211},{"a":"src/search.ts","b":"test/search.spec.ts","n":34,"x":63,"y":34,"jaccard":0.5396825396825397,"lift":5.714285714285714},{"a":"src/profile.ts","b":"test/profile.spec.ts","n":31,"x":59,"y":31,"jaccard":0.5254237288135594,"lift":6.101694915254237},{"a":"docs/checkout.md","b":"test/checkout.spec.ts","n":26,"x":28,"y":49,"jaccard":0.5098039215686274,"lift":6.822157434402333},{"a":"docs/shipping.md","b":"test/shipping.spec.ts","n":12,"x":16,"y":21,"jaccard":0.48,"lift":12.857142857142858},{"a":"src/billing.ts","b":"test/billing.spec.ts","n":30,"x":65,"y":30,"jaccard":0.46153846153846156,"lift":5.538461538461538},{"a":"docs/checkout.md","b":"src/checkout.ts","n":28,"x":28,"y":61,"jaccard":0.45901639344262296,"lift":5.901639344262295},{"a":"docs/orders.md","b":"test/orders.spec.ts","n":16,"x":20,"y":31,"jaccard":0.45714285714285713,"lift":9.290322580645162},{"a":"docs/profile.md","b":"src/profile.ts","n":26,"x":26,"y":59,"jaccard":0.4406779661016949,"lift":6.101694915254237},{"a":"src/shipping.ts","b":"test/shipping.spec.ts","n":21,"x":49,"y":21,"jaccard":0.42857142857142855,"lift":7.346938775510204},{"a":"docs/cart.md","b":"test/cart.spec.ts","n":16,"x":19,"y":38,"jaccard":0.3902439024390244,"lift":7.977839335180056},{"a":"docs/profile.md","b":"test/profile.spec.ts","n":16,"x":26,"y":31,"jaccard":0.3902439024390244,"lift":7.1464019851116625},{"a":"docs/search.md","b":"test/search.spec.ts","n":16,"x":23,"y":34,"jaccard":0.3902439024390244,"lift":7.365728900255754},{"a":"docs/billing.md","b":"src/billing.ts","n":24,"x":24,"y":65,"jaccard":0.36923076923076925,"lift":5.538461538461538},{"a":"docs/search.md","b":"src/search.ts","n":23,"x":23,"y":63,"jaccard":0.36507936507936506,"lift":5.714285714285714},{"a":"docs/orders.md","b":"src/orders.ts","n":20,"x":20,"y":57,"jaccard":0.3508771929824561,"lift":6.315789473684211},{"a":"docs/billing.md","b":"test/billing.spec.ts","n":14,"x":24,"y":30,"jaccard":0.35,"lift":7},{"a":"docs/cart.md","b":"src/cart.ts","n":19,"x":19,"y":58,"jaccard":0.3275862068965517,"lift":6.206896551724138},{"a":"docs/shipping.md","b":"src/shipping.ts","n":16,"x":16,"y":49,"jaccard":0.32653061224489793,"lift":7.346938775510204},{"a":"docs/catalog.md","b":"test/catalog.spec.ts","n":12,"x":17,"y":32,"jaccard":0.32432432432432434,"lift":7.9411764705882355},{"a":"docs/catalog.md","b":"src/catalog.ts","n":17,"x":17,"y":54,"jaccard":0.3148148148148148,"lift":6.666666666666667},{"a":"src/search.ts","b":"test/catalog.spec.ts","n":14,"x":63,"y":32,"jaccard":0.1728395061728395,"lift":2.5},{"a":"src/orders.ts","b":"test/checkout.spec.ts","n":15,"x":57,"y":49,"jaccard":0.16483516483516483,"lift":1.933404940923738},{"a":"src/billing.ts","b":"src/shipping.ts","n":16,"x":65,"y":49,"jaccard":0.16326530612244897,"lift":1.8084772370486657},{"a":"src/cart.ts","b":"src/shipping.ts","n":15,"x":58,"y":49,"jaccard":0.16304347826086957,"lift":1.900070372976777},{"a":"src/shipping.ts","b":"test/billing.spec.ts","n":11,"x":49,"y":30,"jaccard":0.16176470588235295,"lift":2.693877551020408},{"a":"docs/billing.md","b":"src/shipping.ts","n":10,"x":24,"y":49,"jaccard":0.15873015873015872,"lift":3.061224489795918},{"a":"src/checkout.ts","b":"src/orders.ts","n":16,"x":61,"y":57,"jaccard":0.1568627450980392,"lift":1.6566005176876617},{"a":"src/catalog.ts","b":"src/search.ts","n":15,"x":54,"y":63,"jaccard":0.14705882352941177,"lift":1.5873015873015872},{"a":"src/catalog.ts","b":"test/orders.spec.ts","n":10,"x":54,"y":31,"jaccard":0.13333333333333333,"lift":2.150537634408602},{"a":"src/cart.ts","b":"test/shipping.spec.ts","n":9,"x":58,"y":21,"jaccard":0.12857142857142856,"lift":2.6600985221674875},{"a":"src/catalog.ts","b":"src/orders.ts","n":12,"x":54,"y":57,"jaccard":0.12121212121212122,"lift":1.4035087719298245},{"a":"docs/checkout.md","b":"src/orders.ts","n":9,"x":28,"y":57,"jaccard":0.11842105263157894,"lift":2.030075187969925},{"a":"src/checkout.ts","b":"test/cart.spec.ts","n":10,"x":61,"y":38,"jaccard":0.11235955056179775,"lift":1.553062985332183},{"a":"src/billing.ts","b":"src/profile.ts","n":12,"x":65,"y":59,"jaccard":0.10714285714285714,"lift":1.1264667535853976},{"a":"src/shared.ts","b":"test/catalog.spec.ts","n":6,"x":33,"y":32,"jaccard":0.1016949152542373,"lift":2.0454545454545454},{"a":"src/catalog.ts","b":"src/shared.ts","n":8,"x":54,"y":33,"jaccard":0.10126582278481013,"lift":1.6161616161616161},{"a":"docs/catalog.md","b":"src/search.ts","n":7,"x":17,"y":63,"jaccard":0.0958904109589041,"lift":2.3529411764705883},{"a":"src/profile.ts","b":"test/search.spec.ts","n":8,"x":59,"y":34,"jaccard":0.09411764705882353,"lift":1.4356929212362912},{"a":"src/cart.ts","b":"src/checkout.ts","n":10,"x":58,"y":61,"jaccard":0.09174311926605505,"lift":1.0175240248728095},{"a":"src/billing.ts","b":"test/profile.spec.ts","n":8,"x":65,"y":31,"jaccard":0.09090909090909091,"lift":1.4292803970223324},{"a":"src/profile.ts","b":"src/search.ts","n":10,"x":59,"y":63,"jaccard":0.08928571428571429,"lift":0.9685230024213075},{"a":"docs/shipping.md","b":"src/cart.ts","n":6,"x":16,"y":58,"jaccard":0.08823529411764706,"lift":2.3275862068965516},{"a":"docs/catalog.md","b":"src/shared.ts","n":4,"x":17,"y":33,"jaccard":0.08695652173913043,"lift":2.5668449197860963},{"a":"src/profile.ts","b":"src/shared.ts","n":7,"x":59,"y":33,"jaccard":0.08235294117647059,"lift":1.2942989214175655},{"a":"src/search.ts","b":"src/shared.ts","n":7,"x":63,"y":33,"jaccard":0.07865168539325842,"lift":1.2121212121212122},{"a":"docs/orders.md","b":"src/catalog.ts","n":5,"x":20,"y":54,"jaccard":0.07246376811594203,"lift":1.6666666666666667},{"a":"docs/profile.md","b":"src/billing.ts","n":6,"x":26,"y":65,"jaccard":0.07058823529411765,"lift":1.2781065088757397},{"a":"src/checkout.ts","b":"src/shared.ts","n":6,"x":61,"y":33,"jaccard":0.06818181818181818,"lift":1.0730253353204173},{"a":"src/orders.ts","b":"src/shared.ts","n":5,"x":57,"y":33,"jaccard":0.058823529411764705,"lift":0.9569377990430622},{"a":"docs/search.md","b":"src/shared.ts","n":3,"x":23,"y":33,"jaccard":0.05660377358490566,"lift":1.4229249011857708},{"a":"docs/search.md","b":"src/profile.ts","n":4,"x":23,"y":59,"jaccard":0.05128205128205128,"lift":1.0611643330876934},{"a":"src/shared.ts","b":"test/checkout.spec.ts","n":4,"x":33,"y":49,"jaccard":0.05128205128205128,"lift":0.8905380333951762},{"a":"src/shared.ts","b":"test/billing.spec.ts","n":3,"x":33,"y":30,"jaccard":0.05,"lift":1.0909090909090908},{"a":"src/shared.ts","b":"test/orders.spec.ts","n":3,"x":33,"y":31,"jaccard":0.04918032786885246,"lift":1.0557184750733137},{"a":"src/shared.ts","b":"test/profile.spec.ts","n":3,"x":33,"y":31,"jaccard":0.04918032786885246,"lift":1.0557184750733137},{"a":"src/shared.ts","b":"test/cart.spec.ts","n":3,"x":33,"y":38,"jaccard":0.04411764705882353,"lift":0.861244019138756},{"a":"src/billing.ts","b":"src/shared.ts","n":4,"x":65,"y":33,"jaccard":0.0425531914893617,"lift":0.6713286713286714},{"a":"src/cart.ts","b":"src/shared.ts","n":3,"x":58,"y":33,"jaccard":0.03409090909090909,"lift":0.5642633228840125}],"demo":true,"changes":["src/checkout.ts"],"suggestions":[{"from":"src/checkout.ts","path":"test/checkout.spec.ts","n":49,"count":61,"confidence":0.8032786885245902,"lift":5.901639344262295},{"from":"src/checkout.ts","path":"docs/checkout.md","n":28,"count":61,"confidence":0.45901639344262296,"lift":5.901639344262295},{"from":"src/checkout.ts","path":"src/orders.ts","n":16,"count":61,"confidence":0.26229508196721313,"lift":1.6566005176876617},{"from":"src/checkout.ts","path":"src/cart.ts","n":10,"count":61,"confidence":0.16393442622950818,"lift":1.0175240248728095},{"from":"src/checkout.ts","path":"test/cart.spec.ts","n":10,"count":61,"confidence":0.16393442622950818,"lift":1.553062985332183},{"from":"src/checkout.ts","path":"src/shared.ts","n":6,"count":61,"confidence":0.09836065573770492,"lift":1.0730253353204173}],"evaluation":{"trials":64,"hits":63,"covered":64,"train":288}};
+const $=id=>document.getElementById(id);
+const make=(type,text,cls='')=>{const e=document.createElement(type);e.textContent=text;e.className=cls;return e};
+const pct=v=>Math.round(v*100)+'%';
+$('source').textContent=data.demo?'SYNTHETIC DEMO  /  sample storefront':'LOCAL GIT REPORT';
+if(data.demo)$('source').className='tag';
+for(const [label,value] of [['Commits analyzed',data.total],['Distinct paths',data.files],['Matching pairs',data.edges.length],['Large commits skipped',data.skipped]]){
+ const card=make('article','');card.append(make('small',label),make('b',value));$('stats').append(card);
+}
+if(data.suggestions){
+ const el=$('review');el.hidden=false;
+ el.append(make('p',data.changes.length+' staged paths · '+data.suggestions.length+' possible companions'));
+ for(const s of data.suggestions.slice(0,8)){
+   const line=make('div','');
+   const button=make('button','Inspect '+s.path,'mono');
+   button.onclick=()=>{
+     const match=data.edges.find(r=>(r.a===s.path&&r.b===s.from)||(r.a===s.from&&r.b===s.path));
+     if(match){$('query').value='';refresh(match);$('detail').scrollIntoView({block:'center'});}
+   };
+   line.append(make('code',s.from+' changed alongside '+s.path+' in '+s.n+' of '+s.count+' commits ('+pct(s.confidence)+').'),make('br',''),button);
+   el.append(line);
+ }
+}
+if(data.evaluation){
+ const e=data.evaluation,box=$('evaluation');box.hidden=false;
+ box.append(make('h2','Historical check · top 3'),make('b',e.trials?pct(e.hits/e.trials)+' hit rate':'Too few eligible commits','accent'),
+ make('p',e.hits+' hits in '+e.trials+' trials. Training used '+e.train+' older commits. One file was hidden per eligible newer commit. '+e.covered+' trials produced suggestions. This measures historical recovery, not future accuracy.'));
+}
+function show(r){
+ const d=$('detail');d.replaceChildren();
+ if(!r){d.append(make('p','No matching pair. Try a different filter or lower the minimum joint commit count.'));return;}
+ d.append(make('code',r.a),make('code',r.b),make('p',r.n+' commits together · '+(r.x+r.y-r.n)+' touching either path'));
+ for(const [from,to,n] of [[r.a,r.b,r.x],[r.b,r.a,r.y]]){
+   d.append(make('small','When '+from+' changed'),make('code',to+' also changed '+pct(r.n/n)+' of the time ('+r.n+'/'+n+')'));
+   const track=make('div','','track'),fill=make('div','');fill.style.width=pct(r.n/n);track.append(fill);d.append(track);
+ }
+ d.append(make('b',pct(r.jaccard)+' overlap  ·  '+r.lift.toFixed(2)+'× lift','accent'),make('p','Overlap counts joint commits divided by commits touching either path. Lift compares joint activity with what independent changes would predict.'));
+ for(const b of $('list').children)b.classList.toggle('active',b.edge===r);
+}
+function refresh(selected){
+ const q=$('query').value.toLowerCase(),k=$('sort').value;
+ const rows=data.edges.filter(r=>[r.a,r.b].some(s=>s.toLowerCase().includes(q))).sort((a,b)=>b[k]-a[k]);
+ if(selected)rows.unshift(...rows.splice(rows.indexOf(selected),1));
+ $('count').textContent=rows.length+' pairs · showing up to 100';$('list').replaceChildren();
+ for(const r of rows.slice(0,100)){
+  const b=make('button','','pair'),names=make('span','');b.edge=r;
+  names.append(make('code',r.a),make('br',''),make('code',r.b));
+  b.append(names,make('b',k==='n'?r.n:k==='lift'?r.lift.toFixed(2)+'×':pct(r.jaccard)));
+  b.onclick=()=>show(r);$('list').append(b);
+ }
+ $('list').scrollTop=0;show(rows[0]);
+}
+$('query').oninput=()=>refresh();$('sort').onchange=()=>refresh();refresh();
+const scores=new Map(),edges=new Map();
+for(const r of data.edges)for(const [a,b] of [[r.a,r.b],[r.b,r.a]]){
+ scores.set(a,(scores.get(a)||0)+r.n);edges.set(JSON.stringify([a,b]),r);
+}
+const names=[...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,10),matrix=$('matrix');
+if(names.length){
+ matrix.style.gridTemplateColumns='minmax(115px,2fr) repeat('+names.length+',minmax(20px,46px))';
+ matrix.append(make('small','Path'));names.forEach((_,i)=>matrix.append(make('small',i+1)));
+ names.forEach((a,i)=>{
+ matrix.append(make('code',(i+1)+'  '+a));
+ for(const b of names){
+ const r=edges.get(JSON.stringify([a,b])),cell=make(r?'button':'div','','cell');
+ cell.style.background=r?'rgba(71,231,181,'+(.12+.88*r.jaccard)+')':'#202c3b';
+ if(r){cell.title=a+' ↔ '+b+' · '+pct(r.jaccard);cell.setAttribute('aria-label',cell.title);
+ cell.onclick=()=>{$('query').value='';refresh(r);$('detail').scrollIntoView({block:'center'});};}
+ matrix.append(cell);
+ }
+ });
+}else matrix.textContent='No qualifying pairs.';
+$('foot').textContent='Minimum joint commits: '+data.min+' · Maximum paths per commit: '+data.maxFiles+' · Historical association does not establish a code dependency. Paths may include deleted files.';
+</script></html>

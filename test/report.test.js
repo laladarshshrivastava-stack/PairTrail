@@ -39,3 +39,8 @@ test('empty report provides useful feedback',()=>{
   const get=mount([]);
   assert.match(get('detail').children[0].textContent,/No matching/);
 });
+test('selecting a review hint opens the matching pair',()=>{
+  const get=mount([['a','b'],['a','c'],['a','b']]);
+  get('review').children.at(-1).children.at(-1).onclick();
+  assert.equal(get('detail').children[1].textContent,'c');
+});

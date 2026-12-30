@@ -16,3 +16,17 @@ jobs:
       - run: npm test
       - run: npm run demo
       - run: node examples/benchmark.js
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Prepare PairTrail v0.1.0 for release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the tested version and its offline demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.1.0 docs/demo.html --target "$GITHUB_SHA" --title "PairTrail v0.1.0" --notes-file CHANGELOG.md
