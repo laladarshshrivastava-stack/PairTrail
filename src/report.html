@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PairTrail · Change explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1219;color:#e6edf5;font:15px/1.5 system-ui,sans-serif;--dim:#a0aec0;--green:#69e5bf;--line:#293341}
+main{max-width:1180px;margin:auto;padding:24px 4% 60px}header,.bar,.tools,.pair,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}header b{font-size:21px;letter-spacing:-.7px}header i{color:var(--green);font: bold 24px monospace}
+small,p,footer{color:var(--dim)}header small{margin-left:auto}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.6px;margin:32px 0 2px;line-height:1.2}h2{font-size:17px;margin:0 0 10px}p{margin:6px 0 18px}section,article,aside{background:#141c27;border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.grid,.stats{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;margin:18px 0}.stats{grid-template-columns:repeat(4,1fr)}.stats b{display:block;font-size:27px;letter-spacing:-.8px}
+code,.mono{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}button,select,input{font:inherit;color:inherit;border:1px solid #3b495c;background:#101720;border-radius:8px;padding:9px 12px;min-width:0}input{flex:1}button{cursor:pointer;text-align:left}button:hover,button.active{background:#203b40;border-color:var(--green)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green)}.pair{width:100%;margin-bottom:7px;justify-content:space-between}.pair span{flex:1;min-width:0}.pair b,.accent{color:var(--green)}.track{background:#283649;height:8px;border-radius:5px;margin:6px 0 18px;overflow:hidden}.track div{height:100%;background:var(--green)}.bar{justify-content:space-between}#list{max-height:490px;overflow:auto;padding:3px}#detail code{display:block;margin-top:8px}#matrix{display:grid;gap:4px;margin:14px 0;align-items:center;overflow:auto}.cell{padding:0;aspect-ratio:1;border-radius:4px;border:1px solid transparent;min-width:18px;font-size:11px;text-align:center}.cell:hover{border-color:white}#matrix code{font-size:11px}footer{margin-top:22px;font-size:13px}.tag{color:#ffce85}#review div{border-top:1px solid var(--line);padding:10px 0}section{margin-top:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats article{padding:12px}.tools>*{width:100%;flex:auto}section,aside,article{padding:14px}}
+</style>
+<main>
+<header><i>⎇</i><b>PairTrail</b><small id="source"></small></header>
+<h1>What changes together?</h1>
+<p>Explore files that share commits and find companions worth reviewing.</p>
+<div class="stats" id="stats"></div>
+<section id="review" hidden><h2>Staged review</h2></section>
+<section id="evaluation" hidden></section>
+<div class="grid"><article><h2>Change pairs</h2>
+<div class="tools"><input type="search" id="query" placeholder="Filter by path…" aria-label="Filter by path"><select id="sort" aria-label="Rank pairs by"><option value="jaccard">Overlap</option><option value="n">Joint commits</option><option value="lift">Lift</option></select></div>
+<p id="count"></p><div id="list"></div></article>
+<aside><h2>Pair evidence</h2><div id="detail" aria-live="polite"></div></aside></div>
+<section><h2>Co-change matrix</h2><p>Up to ten paths with the most joint activity. Select a colored cell to inspect the pair. Brighter cells indicate greater overlap.</p><div id="matrix"></div></section>
+<footer id="foot"></footer></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const make=(type,text,cls='')=>{const e=document.createElement(type);e.textContent=text;e.className=cls;return e};
+const pct=v=>Math.round(v*100)+'%';
+$('source').textContent=data.demo?'SYNTHETIC DEMO  /  sample storefront':'LOCAL GIT REPORT';
+if(data.demo)$('source').className='tag';
+for(const [label,value] of [['Commits analyzed',data.total],['Distinct paths',data.files],['Matching pairs',data.edges.length],['Large commits skipped',data.skipped]]){
+ const card=make('article','');card.append(make('small',label),make('b',value));$('stats').append(card);
+}
+if(data.suggestions){
+ const el=$('review');el.hidden=false;
+ el.append(make('p',data.changes.length+' staged paths · '+data.suggestions.length+' possible companions'));
+ for(const s of data.suggestions.slice(0,8))el.append(make('div',s.path+'  ←  '+s.from+'  ·  '+s.n+'/'+s.count+' commits ('+pct(s.confidence)+')','mono'));
+}
+if(data.evaluation){
+ const e=data.evaluation,box=$('evaluation');box.hidden=false;
+ box.append(make('h2','Historical check · top 3'),make('b',e.trials?pct(e.hits/e.trials)+' hit rate':'Too few eligible commits','accent'),
+ make('p',e.hits+' hits in '+e.trials+' trials. Training used '+e.train+' older commits. One file was hidden per eligible newer commit. '+e.covered+' trials produced suggestions. This measures historical recovery, not future accuracy.'));
+}
+function show(r){
+ const d=$('detail');d.replaceChildren();
+ if(!r){d.append(make('p','No matching pair. Try a different filter or lower the minimum joint commit count.'));return;}
+ d.append(make('code',r.a),make('code',r.b),make('p',r.n+' commits together · '+(r.x+r.y-r.n)+' touching either path'));
+ for(const [from,to,n] of [[r.a,r.b,r.x],[r.b,r.a,r.y]]){
+   d.append(make('small','When '+from+' changed'),make('code',to+' also changed '+pct(r.n/n)+' of the time ('+r.n+'/'+n+')'));
+   const track=make('div','','track'),fill=make('div','');fill.style.width=pct(r.n/n);track.append(fill);d.append(track);
+ }
+ d.append(make('b',pct(r.jaccard)+' overlap  ·  '+r.lift.toFixed(2)+'× lift','accent'),make('p','Overlap counts joint commits divided by commits touching either path. Lift compares joint activity with what independent changes would predict.'));
+ for(const b of $('list').children)b.classList.toggle('active',b.edge===r);
+}
+function refresh(selected){
+ const q=$('query').value.toLowerCase(),k=$('sort').value;
+ const rows=data.edges.filter(r=>[r.a,r.b].some(s=>s.toLowerCase().includes(q))).sort((a,b)=>b[k]-a[k]);
+ if(selected)rows.unshift(...rows.splice(rows.indexOf(selected),1));
+ $('count').textContent=rows.length+' pairs · showing up to 100';$('list').replaceChildren();
+ for(const r of rows.slice(0,100)){
+  const b=make('button','','pair'),names=make('span','');b.edge=r;
+  names.append(make('code',r.a),make('br',''),make('code',r.b));
+  b.append(names,make('b',k==='n'?r.n:k==='lift'?r.lift.toFixed(2)+'×':pct(r.jaccard)));
+  b.onclick=()=>show(r);$('list').append(b);
+ }
+ $('list').scrollTop=0;show(rows[0]);
+}
+$('query').oninput=()=>refresh();$('sort').onchange=()=>refresh();refresh();
+const scores=new Map(),edges=new Map();
+for(const r of data.edges)for(const [a,b] of [[r.a,r.b],[r.b,r.a]]){
+ scores.set(a,(scores.get(a)||0)+r.n);edges.set(JSON.stringify([a,b]),r);
+}
+const names=[...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,10),matrix=$('matrix');
+if(names.length){
+ matrix.style.gridTemplateColumns='minmax(115px,2fr) repeat('+names.length+',minmax(20px,46px))';
+ matrix.append(make('small','Path'));names.forEach((_,i)=>matrix.append(make('small',i+1)));
+ names.forEach((a,i)=>{
+ matrix.append(make('code',(i+1)+'  '+a));
+ for(const b of names){
+ const r=edges.get(JSON.stringify([a,b])),cell=make(r?'button':'div','','cell');
+ cell.style.background=r?'rgba(71,231,181,'+(.12+.88*r.jaccard)+')':'#202c3b';
+ if(r){cell.title=a+' ↔ '+b+' · '+pct(r.jaccard);cell.setAttribute('aria-label',cell.title);
+ cell.onclick=()=>{$('query').value='';refresh(r);$('detail').scrollIntoView({block:'center'});};}
+ matrix.append(cell);
+ }
+ });
+}else matrix.textContent='No qualifying pairs.';
+$('foot').textContent='Minimum joint commits: '+data.min+' · Maximum paths per commit: '+data.maxFiles+' · Historical association does not establish a code dependency. Paths may include deleted files.';
+</script></html>

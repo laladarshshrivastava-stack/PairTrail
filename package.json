@@ -1,0 +1,11 @@
+{
+  "name": "pairtrail",
+  "version": "0.1.0",
+  "description": "Local Git change coupling analysis and interactive review reports",
+  "type": "module",
+  "license": "MIT",
+  "bin": {"pairtrail": "src/cli.js"},
+  "exports": "./src/analysis.js",
+  "engines": {"node": ">=20"},
+  "scripts": {"test": "node --test", "demo": "node examples/demo.js"}
+}
